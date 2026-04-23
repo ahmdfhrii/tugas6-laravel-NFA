@@ -8,9 +8,12 @@ use App\Models\Genre;
 class GenreController extends Controller
 {
     public function index() {
-        $data  = new Genre();
-        $genres = $data->getGenres();
+        $genres = Genre::all();
 
-        return view('genres', ['genres' => $genres]);
+        return response()->json([
+            "success" => true,
+            "message" => "Get All Resource",
+            "data" => $genres
+        ], 200);
     }
 }
