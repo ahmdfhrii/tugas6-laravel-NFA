@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Author;
+use Illuminate\Support\Facades\Storage;
 
 class AuthorController extends Controller
 {
@@ -61,5 +62,97 @@ class AuthorController extends Controller
             'massage' => 'Resource added successfully!',
             'data' => $author
         ], 200);
+    }
+
+    public function show(string $id){
+        $author = Author::find($id);
+
+        if(!$author) {
+            return response()->json([
+                'success' => false,
+                'massage' => 'Resource not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'massage' => 'Get detail resource',
+            'data' => $author
+        ], 200);
+    }
+
+    public function update(string $id, Request $request){
+        // 1. mencari data
+        $author = Author::find($id);
+
+        if(!$author) {
+            return response()->json([
+                'success' => false,
+                'massage' => 'Resource not found'
+            ], 404);
+        }
+        // 2. validator
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:100',
+            'photo' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
+            'bio' => 'required|string'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'massage' => $validator->errors()
+            ], 422);
+        }
+        // 3. siapkan data yang ingin diupdate
+
+        $data = [
+            'name' => $request->name,
+            'bio' => $request->bio
+        ];
+        // 4. handle image (upload & delete image)
+        if ($request->hasFile('photo')){
+            $image = $request->file('photo');
+            $image->store('authors','public');
+            
+            if ($author->photo) {
+                Storage::disk('public')->delete('authors/' . $author->photo);
+            }
+
+            $data['photo'] = $image->hashName();
+        }
+
+        // 5. update data baru ke database
+        $author->update($data);
+
+        return response()->json([
+            'success' => true,
+            'massage' => 'Resource updated successfully!',
+            'data' => $author
+        ], 200);        
+
+    }
+
+    public function destroy(string $id){
+        $author = Author::find($id);
+
+        if(!$author) {
+            return response()->json([
+                'success' => false,
+                'massage' => 'Resource not found'
+            ], 404);
+        }
+
+        if($author->photo){
+            //delete form storage
+            Storage::disk('public')->delete('books/' . $author->photo);
+        }
+
+        $author->delete();
+
+        return response()->json([
+            'success' => true,
+            'massage' => 'Delete resource successfully'
+        ]);
     }
 }
