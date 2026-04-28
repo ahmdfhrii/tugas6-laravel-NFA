@@ -76,7 +76,7 @@ class BookSeeder extends Seeder
             'stock' => 25,
             'cover_photo' => 'deep_work.jpg',
             'genre_id' => 2,
-            'author_id' => 6
+            'author_id' => 2
         ]);
 
         Book::create([
@@ -86,7 +86,7 @@ class BookSeeder extends Seeder
             'stock' => 30,
             'cover_photo' => 'psychology_of_money.jpg',
             'genre_id' => 2,
-            'author_id' => 7
+            'author_id' => 2
         ]);
 
         Book::create([
@@ -95,8 +95,8 @@ class BookSeeder extends Seeder
             'price' => 52000,
             'stock' => 20,
             'cover_photo' => 'think_and_grow_rich.jpg',
-            'genre_id' => 6,
-            'author_id' => 8
+            'genre_id' => 2,
+            'author_id' => 5
         ]);
 
         Book::create([
